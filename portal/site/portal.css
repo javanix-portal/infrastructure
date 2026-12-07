@@ -1,0 +1,55 @@
+:root {
+  --bg: #0b0b0d;
+  --card: #16161a;
+  --line: #2a2a31;
+  --ink: #eceef1;
+  --ink-2: #9a9fa8;
+  --gold: #f4d983;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f5f1;
+    --card: #fff;
+    --line: #e3e0d6;
+    --ink: #17171a;
+    --ink-2: #62666e;
+    --gold: #9c7326;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: max(10dvh, 2rem) 1rem 3rem;
+  text-align: center;
+}
+.logo { border-radius: 22%; }
+h1 { margin: 1rem 0 0; font-size: 2rem; letter-spacing: 0.04em; }
+.lead { margin: 0.25rem 0 2rem; color: var(--ink-2); }
+.apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; text-align: left; }
+.app {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+.app:hover { border-color: var(--gold); }
+.app:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.app img, .app .letter { flex: none; width: 48px; height: 48px; border-radius: 12px; }
+.app .letter { display: grid; place-items: center; background: var(--gold); color: #000; font-weight: 700; }
+.app b { display: block; }
+.app span span { color: var(--ink-2); font-size: 0.9rem; }
+.note { margin-top: 2rem; color: var(--ink-2); font-size: 0.85rem; }

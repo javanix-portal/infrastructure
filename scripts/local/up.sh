@@ -88,9 +88,17 @@ kubectl -n idp create secret generic auth-server-clients \
   --from-literal=m2m='{noop}m2m-secret' --from-literal=rwx="{noop}$rwx_secret" \
   --from-literal=skills="{noop}$skill_secret" --from-literal=pinmap="{noop}$pinmap_secret" --dry-run=client -o yaml | apply
 
-# --- the apps.json of the app switcher (http://apps.localhost:9000/apps.json) ---------------------------------------------
+# --- the start page (http://portal.localhost:9000/) and apps.json of the app switcher (http://apps.localhost:9000/apps.json),
+# both from portal/ ---------------------------------------------------------------------------------------------
+PORTAL="$ROOT/portal"
+[[ -d "$PORTAL/site" ]] || { echo "missing portal/ (the start page and apps.json)" >&2; exit 1; }
 kubectl apply -f "$ROOT/envs/local/apps-json.yaml" >/dev/null
-kubectl -n portal-apps create configmap apps-icons --from-file="$ROOT/envs/local/apps-icons" --dry-run=client -o yaml | apply
+kubectl -n portal-apps create configmap portal-site \
+  --from-file="$PORTAL/site/index.html" --from-file="$PORTAL/site/portal.css" --from-file="$PORTAL/site/portal.js" \
+  --from-file="$PORTAL/site/apps.json" --from-file="$PORTAL/site/logo.svg" --from-file="$PORTAL/site/favicon.svg" \
+  --dry-run=client -o yaml | apply
+kubectl -n portal-apps create configmap portal-icons --from-file="$PORTAL/site/icons" --dry-run=client -o yaml | apply
+kubectl -n portal-apps create configmap portal-nginx --from-file=default.conf="$PORTAL/deploy/nginx.conf" --dry-run=client -o yaml | apply
 kubectl -n portal-apps rollout restart deploy/apps-json >/dev/null
 
 # --- the platform -------------------------------------------------------------------------------------------------------
