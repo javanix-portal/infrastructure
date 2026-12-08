@@ -58,7 +58,7 @@ No secret is passed in: every job uses the caller's own `github.token`. Pull req
    jobs:
      ci:
        permissions: {contents: read, packages: write, pull-requests: read}   # the cap of the called jobs
-       uses: davydov-vyacheslav/javanix-infrastructure/.github/workflows/app-ci.yml@main
+       uses: javanix-portal/infrastructure/.github/workflows/app-ci.yml@main
        with: {app: skills, title: Skill Tree, description: "Skill Tree: ..."}
    ```
    The `permissions` of the calling job are the cap for everything inside; the called jobs ask for less (read-only
@@ -97,7 +97,7 @@ scripts (`image`, `tools-image`, `release`) therefore check out this repository 
 In this repository open a branch `app-ci-test`. In an app branch point the caller at it and keep `portal-ref` equal:
 
 ```yaml
-    uses: davydov-vyacheslav/javanix-infrastructure/.github/workflows/app-ci.yml@app-ci-test
+    uses: javanix-portal/infrastructure/.github/workflows/app-ci.yml@app-ci-test
     with:
       portal-ref: app-ci-test
       ...

@@ -8,7 +8,7 @@ name: app-ci
 #   jobs:
 #     ci:
 #       permissions: {contents: read, packages: write, pull-requests: read}   # the cap of the called jobs
-#       uses: davydov-vyacheslav/javanix-infrastructure/.github/workflows/app-ci.yml@main
+#       uses: javanix-portal/infrastructure/.github/workflows/app-ci.yml@main
 #       with: {app: skills, title: Skill Tree, description: "..."}
 #
 # The called jobs ask for less than the cap (read-only by default; packages: write only in image, tools-image and
@@ -215,7 +215,7 @@ jobs:
       # the portal's shared CI scripts, moved out of the workspace so that they are not part of the docker context
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          repository: davydov-vyacheslav/javanix-infrastructure
+          repository: javanix-portal/infrastructure
           ref: ${{ inputs.portal-ref }}
           path: .portal-ci
           sparse-checkout: scripts/ci
@@ -303,7 +303,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          repository: davydov-vyacheslav/javanix-infrastructure
+          repository: javanix-portal/infrastructure
           ref: ${{ inputs.portal-ref }}
           path: .portal-ci
           sparse-checkout: scripts/ci
@@ -396,7 +396,7 @@ jobs:
     permissions:
       contents: read
     # the owner's own repository: deliberately left on @main (not pinned to a SHA)
-    uses: davydov-vyacheslav/javanix-infrastructure/.github/workflows/chart-static.yml@main
+    uses: javanix-portal/infrastructure/.github/workflows/chart-static.yml@main
     with:
       chart: ${{ inputs.chart-dir }}
       values: ${{ inputs.chart-values }}
@@ -420,7 +420,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          repository: davydov-vyacheslav/javanix-infrastructure
+          repository: javanix-portal/infrastructure
           ref: ${{ inputs.portal-ref }}
           path: .portal-ci
           sparse-checkout: scripts/ci
