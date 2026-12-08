@@ -1,6 +1,6 @@
 # The portal's start page and public apps.json (portal/site, contract: ui-widgets/docs/apps-json.md): static
 # files behind Traefik on http://portal.localhost:9000/ and http://apps.localhost:9000/ (resolve to loopback). The
-# ConfigMaps portal-site, portal-icons and portal-nginx are created by scripts/local/up.sh from portal/.
+# ConfigMaps portal-site and portal-nginx are created by scripts/local/up.sh from portal/.
 # Local only; production serves its own.
 apiVersion: v1
 kind: Namespace
@@ -29,13 +29,10 @@ spec:
             limits: {memory: 32Mi}
           volumeMounts:
             - {name: site, mountPath: /usr/share/nginx/html}
-            - {name: icons, mountPath: /usr/share/nginx/html/icons}
             - {name: nginx, mountPath: /etc/nginx/conf.d/default.conf, subPath: default.conf}
       volumes:
         - name: site
           configMap: {name: portal-site}
-        - name: icons
-          configMap: {name: portal-icons}
         - name: nginx
           configMap: {name: portal-nginx}
 ---
