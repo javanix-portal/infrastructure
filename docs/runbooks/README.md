@@ -7,4 +7,4 @@
 | [app-ci.md](app-ci.md) | adopt or change the reusable CI workflow of the apps (`app-ci.yml`, inputs, order of pushing, first-run checklist) |
 | [release.md](release.md) | release idp (the identity provider), rwx, skills, pinmap, ui-widgets, the shared Java libraries or portal-lib with `scripts/release.sh`: next version, tag, what the push starts |
 
-Repository: https://github.com/davydov-vyacheslav/javanix-infrastructure (public).
+Repository: https://github.com/javanix-portal/infrastructure (public).
