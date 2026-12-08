@@ -3,6 +3,7 @@
 | Runbook | Use it to |
 |---|---|
 | [infrastructure.md](infrastructure.md) | understand how the pieces fit and operate the whole platform (local today, VPS later) |
+| [new-repository.md](new-repository.md) | create a repository with CODEOWNERS, Dependabot and gitleaks from the first commit (`scripts/new-repo.sh`) |
 | [add-an-application.md](add-an-application.md) | give a new app its namespace, database, secrets, NetworkPolicies and Helm release |
 | [app-ci.md](app-ci.md) | adopt or change the reusable CI workflow of the apps (`app-ci.yml`, inputs, order of pushing, first-run checklist) |
 | [release.md](release.md) | release idp (the identity provider), rwx, skills, pinmap, ui-widgets, the shared Java libraries or portal-lib with `scripts/release.sh`: next version, tag, what the push starts |

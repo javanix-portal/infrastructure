@@ -23,6 +23,10 @@ Current contents:
 
 Runbooks (whole platform, adding an app, releasing products, portal-lib) are in `docs/runbooks/`. For the identity provider read `../service-idp/README.md` and `TODO.md`. Moved on 2026-12-05 and verified only by `bash -n`, and `helm lint`/`helm template` of its chart (`release.sh idp` is untested until `service-idp` has a commit on origin): `scripts/local/up.sh` with the new layout has not been re-run (the first thing to do: `down.sh`, then `up.sh`).
 
+## New repositories
+
+Create every repository with `scripts/new-repo.sh <name>`: it pushes the baseline from `templates/new-repo/` (`.github/CODEOWNERS`, `.github/dependabot.yml` to extend with the project's ecosystems, `.github/workflows/gitleaks.yml` calling the reusable `gitleaks-scan.yml` of this repository; never inline a gitleaks step). Details: `docs/runbooks/new-repository.md`.
+
 ## Commands
 
 ```bash
