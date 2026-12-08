@@ -12,7 +12,7 @@ name: app-ci
 #       with: {app: skills, title: Skill Tree, description: "..."}
 #
 # The called jobs ask for less than the cap (read-only by default; packages: write only in image, tools-image and
-# release). The portal's shared scripts (scripts/ci) come from this repository at `portal-ref`, which must name the same
+# release; contents: write only in github-release, so the cap needs `contents: write`). The portal's shared scripts (scripts/ci) come from this repository at `portal-ref`, which must name the same
 # ref as the `uses:` line (main now; the same tag or SHA once pinned). The token is the caller's own github.token: no
 # secret is passed in. Pull requests from forks get no token jobs (frontend, image).
 on:
@@ -119,6 +119,10 @@ on:
         type: string
         default: warning
         description: lowest shellcheck severity that fails the tools job (error, warning, info, style)
+      changelog:
+        type: string
+        default: CHANGELOG.md
+        description: changelog of the app; a release tag needs an entry for its version there (checked first by the guard) and gets a GitHub Release with it; empty means neither
       portal-ref:
         type: string
         default: main
@@ -128,6 +132,17 @@ permissions:
   contents: read
 
 jobs:
+  # the gates of a release tag (version tag, on main, changelog entry), checked before anything is built or published
+  guard:
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    permissions:
+      contents: read
+    uses: javanix-portal/infrastructure/.github/workflows/release-guard.yml@main
+    with:
+      tag: ${{ github.ref_name }}
+      changelog: ${{ inputs.changelog }}
+      portal-ref: ${{ inputs.portal-ref }}
+
   backend:
     if: ${{ inputs.backend-dir != '' }}
     runs-on: ubuntu-latest
@@ -194,7 +209,7 @@ jobs:
   image:
     # needs the token for the widgets package (build secret); skipped for fork PRs together with frontend
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    needs: [backend, frontend, openapi]
+    needs: [guard, backend, frontend, openapi]
     runs-on: ubuntu-latest
     # pull requests build only; packages: write is needed for the push on main and tags
     permissions:
@@ -206,12 +221,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      # a release tag must point at a commit of main; a tag on a branch would publish unreviewed code
-      - name: Release tag is on main
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          git fetch --quiet origin main
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::tag $GITHUB_REF_NAME is not on main"; exit 1; }
       # the portal's shared CI scripts, moved out of the workspace so that they are not part of the docker context
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -290,7 +299,8 @@ jobs:
 
   # the ops image of the app (the Jobs of its chart), same version as the app; its scripts are shellchecked and tested
   tools-image:
-    if: ${{ inputs.tools-dir != '' }}
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && inputs.tools-dir != '' }}
+    needs: [guard]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -450,3 +460,18 @@ jobs:
           APP: ${{ inputs.app }}
           VERSION: ${{ steps.version.outputs.value }}
           OWNER: ${{ github.repository_owner }}
+
+  # the GitHub Release of a tag, with the changelog entry of the version as its text; last, after the image and the chart
+  github-release:
+    if: >-
+      ${{ inputs.changelog != '' && startsWith(github.ref, 'refs/tags/v') && !cancelled()
+      && needs.image.result == 'success' && (needs.tools-image.result == 'success' || needs.tools-image.result == 'skipped')
+      && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    needs: [image, tools-image, release]
+    permissions:
+      contents: write
+    uses: javanix-portal/infrastructure/.github/workflows/github-release.yml@main
+    with:
+      tag: ${{ github.ref_name }}
+      changelog: ${{ inputs.changelog }}
+      portal-ref: ${{ inputs.portal-ref }}

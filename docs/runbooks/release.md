@@ -27,6 +27,22 @@ one workspace directory (the parent of this repository); `WORKSPACE=/path script
 To add a product, add one `case` branch to `product_config` in `scripts/release.sh` (repository, tag prefix or chart
 file, a line for the plan) and one row here.
 
+## Changelog and GitHub Release
+
+A release needs a changelog entry for its version, and every release gets a GitHub Release with that entry as its text.
+
+- Write the entry first and merge it to `main`: heading `## [X.Y.Z]` (a trailing date is fine), then what changed. An empty entry,
+  or only `## Unreleased`, does not count. Files: `CHANGELOG.md` for an app and ui-widgets, `<name>/CHANGELOG.md` for a
+  library of `shared-java-libs`, `charts/portal-lib/CHANGELOG.md` for the chart. The rule is `scripts/ci/changelog.sh`.
+- `scripts/release.sh` refuses to release (also with `-n`) when the entry of the next version is missing.
+- In CI the first job of a release (`release-guard.yml`, reusable, in this repository) checks that the tag is a version tag on `main` and fails the same way
+  on a missing changelog entry, before anything is built or published. The last job (`github-release.yml`, reusable) creates the GitHub Release `<tag>` from the entry; a
+  prerelease version (`X.Y.Z-rc.1`) becomes a prerelease, and without an entry GitHub generates the text.
+- The charts of `shared-helm-charts` have no tag: `publish.yml` checks the entry before it pushes the chart and then creates
+  the release `<chart>-vX.Y.Z` on the merged commit.
+- Every repository calls the two workflows (`release-guard.yml`, `github-release.yml`) (the apps through `app-ci.yml`): a calling job needs `contents: write` for the release.
+- A forgotten entry after a tag was pushed: add it to `main`, delete the tag on origin and push it again (nothing was published).
+
 ## How the next version is computed
 
 - Current version: the highest plain `X.Y.Z` tag with the product's prefix (`portal-lib`: the number in its

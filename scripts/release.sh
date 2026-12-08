@@ -11,6 +11,8 @@
 #
 # The current version is the highest plain X.Y.Z tag of the product (portal-lib: the `version` in its Chart.yaml);
 # a product without a tag starts from 0.0.0. Prereleases (X.Y.Z-rc.1) are never "current" and are made by hand.
+# The changelog of the product must have an entry for the new version (scripts/ci/changelog.sh; the release workflows check
+# it again first and create the GitHub Release from it).
 # Safety: the product's repository must be clean, on main and equal to origin/main (the release publishes what is on
 # origin), and the new tag must not exist anywhere.
 #
@@ -39,6 +41,12 @@ product_config() {
     portal-lib)  repo=shared-helm-charts; kind=chart; file='charts/portal-lib/Chart.yaml'
                  what='OCI chart ghcr.io/<owner>/charts/portal-lib (published by publish.yml of shared-helm-charts on the merge)' ;;
     *) return 1 ;;
+  esac
+  # the changelog with the entry of a release: one file per library and per chart, one per app
+  case "$1" in
+    lib-*)      changelog="${1#lib-}/CHANGELOG.md" ;;
+    portal-lib) changelog='charts/portal-lib/CHANGELOG.md' ;;
+    *)          changelog='CHANGELOG.md' ;;
   esac
 }
 PRODUCTS="idp rwx skills pinmap ui-widgets portal-lib lib-identity lib-web lib-testkit"
@@ -94,6 +102,10 @@ if [[ "$kind" == tag ]]; then
   [[ -z "$(g ls-remote --tags origin "refs/tags/$tag")" ]] || die "tag $tag already exists on origin"
 fi
 
+# the release is only made for a version the changelog describes
+sh "$here/scripts/ci/changelog.sh" check "$next" "$dir/$changelog" \
+  || die "write the entry for $next in $repo/$changelog (heading '## [$next]'), merge it to main, then release"
+
 # --- Plan ----------------------------------------------------------------------------------------------------------
 echo "product:  $product ($repo)"
 echo "version:  $current -> $next ($type)"
@@ -103,6 +115,7 @@ else
   echo "action:   set version: $next in $file, commit 'release(portal-lib): $next' and push main"
 fi
 echo "starts:   $what"
+echo "notes:    GitHub Release from the entry of $next in $changelog"
 [[ $dry -eq 1 ]] && { echo "(dry run: nothing changed)"; exit 0; }
 if [[ $yes -ne 1 ]]; then
   read -r -p "Proceed? [y/N] " answer

@@ -43,6 +43,7 @@ The pushed image is the smoke-tested one, retagged and pushed, not rebuilt.
 | `publish-chart` | `true` | push the OCI chart on a release tag |
 | `tools-dir`, `tools-description`, `tools-shellcheck`, `tools-test-script` | empty, empty, `deploy/tools/*.sh deploy/ci/*.sh`, empty | an optional ops image built with the same version (pinmap) |
 | `tools-shellcheck-severity` | `warning` | lowest shellcheck severity that fails the tools job; pinmap's `deploy/tools` still has two `SC2015` notes (info), see below |
+| `changelog` | `CHANGELOG.md` | changelog of the app: a release tag needs an entry for its version (job `changelog`, before anything is built) and gets a GitHub Release with it (job `github-release`, last); empty switches both off. The caller's `ci` job needs `permissions: contents: write` for that |
 | `portal-ref` | `main` | ref of this repository that the shared scripts are taken from; keep it equal to the ref of the `uses:` line |
 
 No secret is passed in: every job uses the caller's own `github.token`. Pull requests from forks get neither the
