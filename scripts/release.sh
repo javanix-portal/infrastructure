@@ -3,8 +3,9 @@
 #
 #   scripts/release.sh <product> <major|minor|patch> [-y] [-n]
 #
-#   product   idp | rwx | skills | pinmap | ui-widgets | portal-lib |
-#             lib-identity | lib-web | lib-testkit   (see "Products" below to add one)
+#   product   idp | rwx | skills | pinmap | ui-widgets   (see "Products" below to add one)
+#             The shared libraries and the shared charts are released with the Release button of their own
+#             repositories (internal-ci/docs/release.md), not with this script.
 #   type      major: X+1.0.0   minor: X.Y+1.0   patch (alias: subminor): X.Y.Z+1
 #   -n        dry run: print the plan, change nothing
 #   -y        do not ask for confirmation
@@ -21,35 +22,21 @@
 set -euo pipefail
 
 # --- Products ------------------------------------------------------------------------------------------------------
-# One case branch per product: repo (directory in the workspace), kind (tag | chart), tag prefix or chart file, and
-# what the push starts (shown in the plan). To add a product, add a branch here and nothing else.
-#   kind tag:   the release is an annotated tag <prefix>X.Y.Z pushed to origin; CI builds from the tag.
-#   kind chart: the version lives in a Chart.yaml; the release is a commit that bumps it, pushed to main.
+# One case branch per product: repo (directory in the workspace), tag prefix, and what the push starts (shown in the plan).
+# To add a product, add a branch here and nothing else. The release is an annotated tag <prefix>X.Y.Z pushed to origin; CI builds from the tag.
 product_config() {
   case "$1" in
-    idp)         repo=service-idp;    kind=tag;   prefix='v';             what='image ghcr.io/<owner>/auth-server and the chart ghcr.io/<owner>/charts/auth-server' ;;
-    rwx)         repo=service-rwx;    kind=tag;   prefix='v';             what='image ghcr.io/<owner>/rwx (and the chart once DV7 exists)' ;;
-    skills)      repo=service-skills; kind=tag;   prefix='v';             what='image ghcr.io/<owner>/skills and the chart ghcr.io/<owner>/charts/skills' ;;
-    pinmap)      repo=service-pinmap; kind=tag;   prefix='v';             what='images ghcr.io/<owner>/pinmap and pinmap-tools and the chart ghcr.io/<owner>/charts/pinmap' ;;
-    ui-widgets)  repo=ui-widgets;     kind=tag;   prefix='v';             what='npm package @javanix-portal/widgets on GitHub Packages (scope = owner of the repository; was @davydov-vyacheslav up to 0.3.1)' ;;
-    lib-identity) repo=shared-java-libs; kind=tag; prefix='identity-v'
-                 what='Maven artifact com.javanix.portal:identity on the GitHub Pages repository of shared-java-libs (publish.yml)' ;;
-    lib-web)     repo=shared-java-libs; kind=tag; prefix='web-v'
-                 what='Maven artifact com.javanix.portal:web on the GitHub Pages repository of shared-java-libs (publish.yml)' ;;
-    lib-testkit) repo=shared-java-libs; kind=tag; prefix='testkit-v'
-                 what='Maven artifact com.javanix.portal:testkit on the GitHub Pages repository of shared-java-libs (publish.yml)' ;;
-    portal-lib)  repo=shared-helm-charts; kind=chart; file='charts/portal-lib/Chart.yaml'
-                 what='OCI chart ghcr.io/<owner>/charts/portal-lib (published by publish.yml of shared-helm-charts on the merge)' ;;
+    idp)         repo=service-idp;    prefix='v';             what='image ghcr.io/<owner>/auth-server and the chart ghcr.io/<owner>/charts/auth-server' ;;
+    rwx)         repo=service-rwx;    prefix='v';             what='image ghcr.io/<owner>/rwx (and the chart once DV7 exists)' ;;
+    skills)      repo=service-skills; prefix='v';             what='image ghcr.io/<owner>/skills and the chart ghcr.io/<owner>/charts/skills' ;;
+    pinmap)      repo=service-pinmap; prefix='v';             what='images ghcr.io/<owner>/pinmap and pinmap-tools and the chart ghcr.io/<owner>/charts/pinmap' ;;
+    ui-widgets)  repo=ui-widgets;     prefix='v';             what='npm package @javanix-portal/widgets on GitHub Packages (scope = owner of the repository; was @davydov-vyacheslav up to 0.3.1)' ;;
     *) return 1 ;;
   esac
-  # the changelog with the entry of a release: one file per library and per chart, one per app
-  case "$1" in
-    lib-*)      changelog="${1#lib-}/CHANGELOG.md" ;;
-    portal-lib) changelog='charts/portal-lib/CHANGELOG.md' ;;
-    *)          changelog='CHANGELOG.md' ;;
-  esac
+  # the changelog with the entry of a release
+  changelog='CHANGELOG.md'
 }
-PRODUCTS="idp rwx skills pinmap ui-widgets portal-lib lib-identity lib-web lib-testkit"
+PRODUCTS="idp rwx skills pinmap ui-widgets"
 
 usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit "${1:-2}"; }
 die() { echo "error: $*" >&2; exit 1; }
@@ -82,25 +69,18 @@ g fetch --quiet origin main --tags
 [[ "$(g rev-parse HEAD)" == "$(g rev-parse origin/main)" ]] || die "$repo main differs from origin/main (push or pull first)"
 
 # --- Current and next version --------------------------------------------------------------------------------------
-if [[ "$kind" == chart ]]; then
-  current=$(sed -n 's/^version: *//p' "$dir/$file" | tr -d '"' | head -1)
-  [[ "$current" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "cannot read a plain X.Y.Z version from $file (got '$current')"
-else
-  current=$(g tag -l "${prefix}[0-9]*" | sed "s/^${prefix}//" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' \
-    | sort -t. -k1,1n -k2,2n -k3,3n | tail -1 || true)
-  current=${current:-0.0.0}
-fi
+current=$(g tag -l "${prefix}[0-9]*" | sed "s/^${prefix}//" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' \
+  | sort -t. -k1,1n -k2,2n -k3,3n | tail -1 || true)
+current=${current:-0.0.0}
 IFS=. read -r ma mi pa <<<"$current"
 case "$type" in
   major) next="$((ma + 1)).0.0" ;;
   minor) next="$ma.$((mi + 1)).0" ;;
   patch) next="$ma.$mi.$((pa + 1))" ;;
 esac
-tag="${prefix:-}$next"
-if [[ "$kind" == tag ]]; then
-  [[ -z "$(g tag -l "$tag")" ]] || die "tag $tag already exists locally"
-  [[ -z "$(g ls-remote --tags origin "refs/tags/$tag")" ]] || die "tag $tag already exists on origin"
-fi
+tag="$prefix$next"
+[[ -z "$(g tag -l "$tag")" ]] || die "tag $tag already exists locally"
+[[ -z "$(g ls-remote --tags origin "refs/tags/$tag")" ]] || die "tag $tag already exists on origin"
 
 # the release is only made for a version the changelog describes
 sh "$workspace/internal-ci/scripts/ci/changelog.sh" check "$next" "$dir/$changelog" \
@@ -109,11 +89,7 @@ sh "$workspace/internal-ci/scripts/ci/changelog.sh" check "$next" "$dir/$changel
 # --- Plan ----------------------------------------------------------------------------------------------------------
 echo "product:  $product ($repo)"
 echo "version:  $current -> $next ($type)"
-if [[ "$kind" == tag ]]; then
-  echo "action:   create the annotated tag $tag on $(g rev-parse --short HEAD) ($(g log -1 --format=%s | cut -c1-60)) and push it"
-else
-  echo "action:   set version: $next in $file, commit 'release(portal-lib): $next' and push main"
-fi
+echo "action:   create the annotated tag $tag on $(g rev-parse --short HEAD) ($(g log -1 --format=%s | cut -c1-60)) and push it"
 echo "starts:   $what"
 echo "notes:    GitHub Release from the entry of $next in $changelog"
 [[ $dry -eq 1 ]] && { echo "(dry run: nothing changed)"; exit 0; }
@@ -123,16 +99,6 @@ if [[ $yes -ne 1 ]]; then
 fi
 
 # --- Release -------------------------------------------------------------------------------------------------------
-if [[ "$kind" == tag ]]; then
-  g tag -a "$tag" -m "$product $next"
-  g push origin "$tag"
-else
-  # replace only the top-level version line
-  sed -i.bak "s/^version: .*/version: $next/" "$dir/$file" && rm -f "$dir/$file.bak"
-  g add "$file"
-  g commit -q -m "release(portal-lib): $next"
-  g push origin main
-  echo "reminder: charts that depend on portal-lib (service-idp deploy/chart, service-rwx deploy/chart and the other apps) pin a version in their"
-  echo "Chart.yaml; bump the dependency there and run 'helm dependency update' when you want $next."
-fi
+g tag -a "$tag" -m "$product $next"
+g push origin "$tag"
 echo "done: $product $next"
