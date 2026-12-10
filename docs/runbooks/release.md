@@ -33,9 +33,9 @@ A release needs a changelog entry for its version, and every release gets a GitH
 
 - Write the entry first and merge it to `main`: heading `## [X.Y.Z]` (a trailing date is fine), then what changed. An empty entry,
   or only `## Unreleased`, does not count. Files: `CHANGELOG.md` for an app and ui-widgets, `<name>/CHANGELOG.md` for a
-  library of `shared-java-libs`, `charts/portal-lib/CHANGELOG.md` for the chart. The rule is `scripts/ci/changelog.sh`.
+  library of `shared-java-libs`, `charts/portal-lib/CHANGELOG.md` for the chart. The rule is `scripts/ci/changelog.sh` of `internal-ci`.
 - `scripts/release.sh` refuses to release (also with `-n`) when the entry of the next version is missing.
-- In CI the first job of a release (`release-guard.yml`, reusable, in this repository) checks that the tag is a version tag on `main` and fails the same way
+- In CI the first job of a release (`release-guard.yml`, reusable, in `internal-ci`) checks that the tag is a version tag on `main` and fails the same way
   on a missing changelog entry, before anything is built or published. The last job (`github-release.yml`, reusable) creates the GitHub Release `<tag>` from the entry; a
   prerelease version (`X.Y.Z-rc.1`) becomes a prerelease, and without an entry GitHub generates the text.
 - The charts of `shared-helm-charts` have no tag: `publish.yml` checks the entry before it pushes the chart and then creates
@@ -72,3 +72,13 @@ under Settings, Packages, Package creation). This holds for the npm package `@ja
 token even to read a public npm package, but any token works (the job token of any repository, a `read:packages` PAT locally),
 and a private package of the organization could not be granted to repositories of another owner. The version a deployment runs is set in the environment's values
 (`image.tag: X.Y.Z`); `sha-<7>` and `edge` tags exist for debugging and are never deployed.
+
+## README examples of the shared repositories
+
+The usage example in the README of `shared-java-libs` (`com.javanix.portal:<lib>:X.Y.Z`) and `shared-helm-charts` (the `portal-lib`
+dependency) always shows the latest release. After a release their `publish` workflow calls the reusable `readme-version.yml` of `internal-ci`, which
+opens a pull request `docs/readme-<name>-<version>` (the edit is `scripts/ci/sync-readme-version.sh` of `internal-ci`, tested by
+`sync-readme-version-test.sh`). One-time setup per repository: Settings > Actions > General > "Allow GitHub Actions to create and
+approve pull requests". A pull request made with the workflow token does not start CI: close and reopen it, then merge. The CI of
+both repositories warns (does not fail) when an example is behind. `ui-widgets` pins no version in its README (`npm install` takes
+the latest), so it has nothing to update. The apps get new versions of the libraries and `portal-lib` from Dependabot.

@@ -25,7 +25,7 @@ Runbooks (whole platform, adding an app, releasing products, portal-lib) are in 
 
 ## New repositories
 
-Create every repository with `scripts/new-repo.sh <name>`: it pushes the baseline from `templates/new-repo/` (`.github/CODEOWNERS`, `.github/dependabot.yml` to extend with the project's ecosystems, `.github/workflows/gitleaks.yml` calling the reusable `gitleaks-scan.yml` of this repository; never inline a gitleaks step). Details: `docs/runbooks/new-repository.md`.
+Shared CI and repository tooling are **not in this repository**: the reusable workflows (`app-ci.yml`, `chart-static.yml`, `release-guard.yml`, `github-release.yml`, `readme-version.yml`, `gitleaks-scan.yml`), `scripts/ci/` and `scripts/new-repo.sh` live in `internal-ci` (https://github.com/javanix-portal/internal-ci, sibling `../internal-ci`, guide `docs/app-ci.md`), and the baseline of a new repository (`.github/CODEOWNERS`, `dependabot.yml`, the gitleaks caller) in the template repository `internal-template`. Create every repository with `../internal-ci/scripts/new-repo.sh <name>`; never inline a gitleaks step. Details: `internal-ci/docs/new-repository.md`. `scripts/release.sh` reads the changelog rule from `../internal-ci`.
 
 ## Commands
 
@@ -34,7 +34,7 @@ scripts/local/up.sh                    # k3d cluster, platform, Secrets, then th
 scripts/local/redeploy.sh idp|rwx|skills|pinmap   # rebuild one app from its repository and roll it out
 scripts/install.sh local       # re-apply edits of charts/ and envs/ (platform only, no image build)
 scripts/release.sh <product> <major|minor|patch> [-n]   # product: idp, rwx, skills, pinmap, ui-widgets, portal-lib, lib-identity, lib-web, lib-testkit
-for f in scripts/local/*.sh scripts/*.sh scripts/ci/*.sh; do bash -n "$f"; done
+for f in scripts/local/*.sh scripts/*.sh; do bash -n "$f"; done
 ```
 
 `scripts/local/up.sh` reads GitHub OAuth credentials from a git-ignored `scripts/local/.env` (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`). Never commit it. Without real credentials the identity provider starts but the GitHub hop cannot complete. Smoke test: `curl -u m2m:m2m-secret -d grant_type=client_credentials -d scope=api http://localhost:9000/oauth2/token`.

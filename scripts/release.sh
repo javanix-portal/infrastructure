@@ -11,7 +11,7 @@
 #
 # The current version is the highest plain X.Y.Z tag of the product (portal-lib: the `version` in its Chart.yaml);
 # a product without a tag starts from 0.0.0. Prereleases (X.Y.Z-rc.1) are never "current" and are made by hand.
-# The changelog of the product must have an entry for the new version (scripts/ci/changelog.sh; the release workflows check
+# The changelog of the product must have an entry for the new version (internal-ci/scripts/ci/changelog.sh; the release workflows check
 # it again first and create the GitHub Release from it).
 # Safety: the product's repository must be clean, on main and equal to origin/main (the release publishes what is on
 # origin), and the new tag must not exist anywhere.
@@ -103,7 +103,7 @@ if [[ "$kind" == tag ]]; then
 fi
 
 # the release is only made for a version the changelog describes
-sh "$here/scripts/ci/changelog.sh" check "$next" "$dir/$changelog" \
+sh "$workspace/internal-ci/scripts/ci/changelog.sh" check "$next" "$dir/$changelog" \
   || die "write the entry for $next in $repo/$changelog (heading '## [$next]'), merge it to main, then release"
 
 # --- Plan ----------------------------------------------------------------------------------------------------------

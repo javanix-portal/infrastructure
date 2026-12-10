@@ -23,14 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: for f in scripts/local/*.sh scripts/*.sh scripts/ci/*.sh; do bash -n "$f"; done
-      # the version script of every app's CI (scripts/ci/version.sh) against a throwaway repository
-      - run: sh scripts/ci/version-test.sh
-      # the changelog rule of the releases (scripts/ci/changelog.sh)
-      - run: sh scripts/ci/changelog-test.sh
-      - name: Shellcheck of the shared CI scripts
-        run: docker run --rm -v "$PWD":/mnt -w /mnt koalaman/shellcheck:v0.10.0 -x --source-path=SCRIPTDIR scripts/ci/*.sh
-  # the reusable workflows are called by three repositories: lint them (with shellcheck of the run steps)
+      - run: for f in scripts/local/*.sh scripts/*.sh; do bash -n "$f"; done
+  # the workflows of this repository (the reusable ones are in internal-ci): lint them (with shellcheck of the run steps)
   workflows:
     runs-on: ubuntu-latest
     steps:

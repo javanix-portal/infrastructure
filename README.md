@@ -19,7 +19,7 @@ observability) is not built yet; see [TODO.md](TODO.md).
 | [`scripts/`](scripts) | `install.sh <env>`: the platform with plain Helm, in order. Used locally and later in production. `release.sh <product> <major\|minor\|patch>`: next version and the tag that releases a product ([runbook](docs/runbooks/release.md)). |
 | [`local/`](local) | Local environment scripts: k3d cluster, local secrets, `redeploy.sh <app>` (build and roll out one app from its repository, the identity provider included), database forward. |
 | [`docs/`](docs) | [Architecture diagrams](docs/architecture/README.md) (C4) and [runbooks](docs/runbooks/README.md). |
-| [`.github/`](.github) | CI: chart checks, security scans, and the reusable workflows of the apps: `app-ci.yml` (the whole app pipeline, [guide](docs/runbooks/app-ci.md)) and `chart-static.yml`. Its shared scripts are in `scripts/ci/`. |
+| [`.github/`](.github) | CI of this repository: chart checks, security scans. The reusable workflows of all repositories (`app-ci.yml`, releases, gitleaks) and `scripts/ci/` are in [`internal-ci`](https://github.com/javanix-portal/internal-ci); the baseline of a new repository is in [`internal-template`](https://github.com/javanix-portal/internal-template). |
 
 ## Design in short
 
