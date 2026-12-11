@@ -48,4 +48,4 @@ GitHub, your profile or the organization `javanix-portal`, Packages, the package
 under Settings, Packages, Package creation). This holds for the npm package `@javanix-portal/widgets` too: GitHub Packages needs a
 token even to read a public npm package, but any token works (the job token of any repository, a `read:packages` PAT locally),
 and a private package of the organization could not be granted to repositories of another owner. The version a deployment runs is set in the environment's values
-(`image.tag: X.Y.Z`); `sha-<7>` and `edge` tags exist for debugging and are never deployed.
+(`image.tag: X.Y.Z`). No `sha-<7>` or `edge` image exists: only a release tag pushes an image, so GHCR holds releases only.
