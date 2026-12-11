@@ -54,6 +54,7 @@ cluster. Details in the [infrastructure runbook](docs/runbooks/infrastructure.md
 ## Documentation
 
 - [Runbooks](docs/runbooks/README.md): operating the platform, adding an application, releasing products (the Release button of each repository).
+- [The organization](https://github.com/javanix-portal): all repositories of the portal, what each is for, and the shared conventions.
 - [Architecture](docs/architecture/README.md): C4 context and container diagrams.
 - The identity provider: [service-idp](https://github.com/javanix-portal/service-idp) (README: configuration, footprint measurements, operations; TODO.md: open work; its own version and releases).
 - The start page and `apps.json`: [portal/](portal/README.md) (static site; local: <http://portal.localhost:9000/>, namespace `portal-apps`).
