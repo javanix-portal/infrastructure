@@ -16,7 +16,7 @@ observability) is not built yet; see [TODO.md](TODO.md).
 |---|---|
 | [`charts/postgres/`](charts/postgres) | CloudNativePG cluster, with one database and one login role per app, and its NetworkPolicy. |
 | [`envs/`](envs) | Per-environment values of the platform (`envs/<env>/`). An app's own local values are in its repository (`deploy/local/values-local.yaml`). |
-| [`scripts/`](scripts) | `install.sh <env>`: the platform with plain Helm, in order. Used locally and later in production. `release.sh <product> <major\|minor\|patch>`: next version and the tag that releases an app or `ui-widgets` ([runbook](docs/runbooks/release.md)). |
+| [`scripts/`](scripts) | `install.sh <env>`: the platform with plain Helm, in order. Used locally and later in production. ([runbook](docs/runbooks/release.md)). |
 | [`local/`](local) | Local environment scripts: k3d cluster, local secrets, `redeploy.sh <app>` (build and roll out one app from its repository, the identity provider included), database forward. |
 | [`docs/`](docs) | [Architecture diagrams](docs/architecture/README.md) (C4) and [runbooks](docs/runbooks/README.md). |
 | [`.github/`](.github) | CI of this repository: chart checks, security scans. The reusable workflows of all repositories (`app-ci.yml`, releases, gitleaks) and `scripts/ci/` are in [`internal-ci`](https://github.com/javanix-portal/internal-ci); the baseline of a new repository is in [`internal-template`](https://github.com/javanix-portal/internal-template). |
@@ -53,7 +53,7 @@ cluster. Details in the [infrastructure runbook](docs/runbooks/infrastructure.md
 
 ## Documentation
 
-- [Runbooks](docs/runbooks/README.md): operating the platform, adding an application, releasing products (the Release button of the libraries, `scripts/release.sh` for the apps).
+- [Runbooks](docs/runbooks/README.md): operating the platform, adding an application, releasing products (the Release button of each repository).
 - [Architecture](docs/architecture/README.md): C4 context and container diagrams.
 - The identity provider: [service-idp](https://github.com/javanix-portal/service-idp) (README: configuration, footprint measurements, operations; TODO.md: open work; its own version and releases).
 - The start page and `apps.json`: [portal/](portal/README.md) (static site; local: <http://portal.localhost:9000/>, namespace `portal-apps`).

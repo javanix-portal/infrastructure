@@ -40,7 +40,7 @@ portal-lib 0.1.0 has no knobs that proj-rwx needs; proj-rwx runs on a fallback u
 
 ## Pin-map (added 2026-12-04, change `portal-integration` in `service-pinmap`)
 
-- [x] (local, 2026-12-04) Wired like skills: IdP client `pinmap` (`deploy/local/values-local.yaml` of `service-idp`, hosts `pinmap.localhost`), namespace `pinmap` with `portal.dev/db-access` and `portal.dev/idp-client`, database `pinmap` (`pg-pinmap`), secrets `pinmap-db` and `pinmap-oidc` and the `auth-server-clients` key in `scripts/local/up.sh`, `apps.json` entry (the icon is served by the app itself), `release.sh pinmap`. Rendered with `helm template` (postgres and auth-server charts); `up.sh` itself not run.
+- [x] (local, 2026-12-04) Wired like skills: IdP client `pinmap` (`deploy/local/values-local.yaml` of `service-idp`, hosts `pinmap.localhost`), namespace `pinmap` with `portal.dev/db-access` and `portal.dev/idp-client`, database `pinmap` (`pg-pinmap`), secrets `pinmap-db` and `pinmap-oidc` and the `auth-server-clients` key in `scripts/local/up.sh`, `apps.json` entry (the icon is served by the app itself), the Release button of `service-pinmap`. Rendered with `helm template` (postgres and auth-server charts); `up.sh` itself not run.
 - [ ] Production for pinmap: `envs/prod` entries (client with `{bcrypt}` secret, database `pinmap`), sealed secrets `pg-pinmap`, `pinmap-db`, `pinmap-oidc`, namespace labels, `apps.json` entry, DNS and certificate for the host and its `/tiles` path.
 - [ ] Memory budget: pin-map starts with the skills numbers (request 288Mi, limit 352Mi); measure and re-check that rwx, skills, pinmap, the IdP, Postgres and monitoring fit the 8 GB node together.
 - [ ] The tiles nginx with a PVC (`pinmap-tiles`) and the GeoNames and tiles Jobs live in pin-map's own chart, not here. The platform needs: a default `StorageClass` for the PVC, egress from the namespace `pinmap` to the Protomaps build host and `download.geonames.org`, and the Ingress passing `Range` and not compressing `.pmtiles`. The Postgres image stays the standard one (no PostGIS; owner decision 2026-12-04).
@@ -77,7 +77,7 @@ Prerequisite done (2026-12-04): rwx moved from Spring Boot 4.1.2 and Modulith 2.
 
 | What | Verdict | Home and notes |
 |---|---|---|
-| `Dialog`, `ConfirmDialog`, `inertOutside`, `Avatar`, `Link` | extract after the first deploy | `@javanix-portal/widgets` (0.3.0 as `@davydov-vyacheslav/widgets`) (release with `scripts/release.sh ui-widgets`); skills and pinmap are identical, rwx has its own `ConfirmDialog` |
+| `Dialog`, `ConfirmDialog`, `inertOutside`, `Avatar`, `Link` | extract after the first deploy | `@javanix-portal/widgets` (0.3.0 as `@davydov-vyacheslav/widgets`) (released with the Release button of `ui-widgets`); skills and pinmap are identical, rwx has its own `ConfirmDialog` |
 | API client with the CSRF header and the 401 hook | extract after the first deploy | widgets (`createApiClient`); the CSRF handling in one place |
 | Export and delete account block of the Settings page | decide after the first deploy | widgets `AccountDataSection` with props (export URL, `onDelete`) if the three screens stay the same |
 | i18n texts, problem-to-message mapping, theme tokens, `LoginPage`, `useMe` and `useSignOut`, vite, tsconfig and eslint configs, test setup | keep copied | App-specific or too small; configs are a template, not a package |
