@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Releases one product of the portal: computes the next version and pushes the one thing that starts its release.
+# DEPRECATED (2026-12-11): every product has the Release button now (internal-ci/docs/release.md); delete this script once an app
+# release through the button has worked. Releases one product of the portal: computes the next version and pushes the one thing that starts its release.
 #
 #   scripts/release.sh <product> <major|minor|patch> [-y] [-n]
 #

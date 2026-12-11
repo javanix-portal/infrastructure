@@ -5,7 +5,8 @@ Two ways, by what is released:
 - **Libraries and charts** (`shared-java-libs`, `shared-helm-charts`): the Release button of the repository, which opens a pull
   request with everything a release changes; merging it releases. Guide: [internal-ci/docs/release.md](https://github.com/javanix-portal/internal-ci/blob/main/docs/release.md).
   Not covered by this page below.
-- **Apps and `ui-widgets`** (until they move to the button): one script works out the next version and pushes the one thing that
+- **Apps and `ui-widgets`**: also the Release button now (`.github/workflows/release.yml` in each repository). The script below is
+  deprecated and stays only until an app release through the button has worked; then it and this section are deleted. It is the old way: one script works out the next version and pushes the one thing that
   starts the release, in the right repository. Nobody types a version number or a tag by hand.
 
 ```sh

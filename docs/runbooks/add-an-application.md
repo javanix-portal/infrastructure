@@ -113,5 +113,5 @@ The identity provider has its own repository, `service-idp`. Add a client under 
 `deploy/local/values-local.yaml` (locally; a production environment will pass its own values file; redirect URIs,
 optional `secretKey`) and, for a confidential client, its secret to the Secret `auth-server-clients` (locally
 `scripts/local/up.sh` generates it as `{noop}`; production uses `{bcrypt}`). Roll it out with `scripts/local/redeploy.sh idp`, and
-release `service-idp` (`scripts/release.sh idp minor`) when production needs the new client. The key is the client's internal id and
+release `service-idp` (the Release button, `minor`) when production needs the new client. The key is the client's internal id and
 must never be renamed.
