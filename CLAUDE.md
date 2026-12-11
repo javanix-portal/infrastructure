@@ -25,7 +25,7 @@ Runbooks (whole platform, adding an app, releasing products, portal-lib) are in 
 
 ## New repositories
 
-Shared CI and repository tooling are **not in this repository**: the reusable workflows (`app-ci.yml`, `chart-static.yml`, `release-guard.yml`, `github-release.yml`, `release-prepare.yml`, `release-tag.yml`, `gitleaks-scan.yml`), `scripts/ci/` and `scripts/new-repo.sh` live in `internal-ci` (https://github.com/javanix-portal/internal-ci, sibling `../internal-ci`, guide `docs/app-ci.md`), and the baseline of a new repository (`.github/CODEOWNERS`, `renovate.json`, the gitleaks caller) in the template repository `internal-template`. Create every repository with `../internal-ci/scripts/new-repo.sh <name>`; never inline a gitleaks step. Details: `internal-ci/docs/new-repository.md`.
+Shared CI and repository tooling are **not in this repository**: the reusable workflows (`app-ci.yml`, `chart-static.yml`, `release-guard.yml`, `github-release.yml`, `release-prepare.yml`, `release-tag.yml`, `gitleaks-scan.yml`), `scripts/ci/` and `scripts/new-repo.sh` live in `internal-ci` (https://github.com/javanix-portal/internal-ci, sibling `../internal-ci`, guide `docs/app-ci.md`), and the baseline of a new repository (`.github/CODEOWNERS`, `dependabot.yml`, the gitleaks caller) in the template repository `internal-template`. Create every repository with `../internal-ci/scripts/new-repo.sh <name>`; never inline a gitleaks step. Details: `internal-ci/docs/new-repository.md`.
 
 ## Commands
 
