@@ -53,3 +53,7 @@ h1 { margin: 1rem 0 0; font-size: 2rem; letter-spacing: 0.04em; }
 .app b { display: block; }
 .app span span { color: var(--ink-2); font-size: 0.9rem; }
 .note { margin-top: 2rem; color: var(--ink-2); font-size: 0.85rem; }
+
+/* Shown only when the IdP sends the user here after deleting the account (/#account-deleted); no script needed. */
+.notice { display: none; margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); color: var(--ink); }
+.notice:target { display: block; }

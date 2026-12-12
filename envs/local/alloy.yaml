@@ -1,12 +1,16 @@
 # Grafana Alloy, namespace monitoring: scrapes every pod that has a container port named "management" (the
 # convention of portal-lib's extraPorts) at /actuator/prometheus and remote-writes to VictoriaMetrics; and tails the
-# logs of every pod outside kube-system and monitoring through the Kubernetes API and pushes them to VictoriaLogs.
-# One node: one Alloy pod is enough (no DaemonSet until logs are tailed).
+# logs of every pod outside kube-system and monitoring from the node's /var/log/pods (hostPath) and pushes them to
+# VictoriaLogs. Logs are read from files, not through the Kubernetes API (loki.source.kubernetes): one streaming API
+# request per container overloaded the API server of the small local node, Alloy stopped answering its readiness
+# probe and the helm upgrade failed. One node: a single Alloy pod sees all pod logs (a DaemonSet when nodes are added).
 fullnameOverride: alloy
 controller:
   type: deployment
   replicas: 1
 alloy:
+  mounts:
+    varlog: true
   resources:
     requests: {cpu: 50m, memory: 96Mi}
     limits: {memory: 256Mi}
@@ -369,15 +373,28 @@ alloy:
           regex         = "(.+)"
           target_label  = "app"
         }
+        // kubelet layout: /var/log/pods/<namespace>_<pod>_<uid>/<container>/<restart count>.log
+        rule {
+          source_labels = ["__meta_kubernetes_pod_uid", "__meta_kubernetes_pod_container_name"]
+          separator     = "/"
+          replacement   = "/var/log/pods/*$1/*.log"
+          target_label  = "__path__"
+        }
       }
 
-      loki.source.kubernetes "pods" {
-        targets    = discovery.relabel.logs.output
-        forward_to = [loki.process.clean.receiver]
+      local.file_match "pods" {
+        path_targets = discovery.relabel.logs.output
       }
 
-      // drop blank lines (Spring's banner padding and the like)
+      loki.source.file "pods" {
+        targets       = local.file_match.pods.targets
+        tail_from_end = true
+        forward_to    = [loki.process.clean.receiver]
+      }
+
+      // containerd (CRI) line format first, then drop blank lines (Spring's banner padding and the like)
       loki.process "clean" {
+        stage.cri {}
         stage.drop {
           expression = "^\\s*$"
         }
