@@ -96,6 +96,8 @@ kubectl apply -f "$ROOT/envs/local/apps-json.yaml" >/dev/null
 kubectl -n portal-apps create configmap portal-site \
   --from-file="$PORTAL/site/index.html" --from-file="$PORTAL/site/portal.css" --from-file="$PORTAL/site/portal.js" \
   --from-file="$PORTAL/site/apps.json" --from-file="$PORTAL/site/logo.svg" \
+  --from-file="$PORTAL/site/privacy.html" --from-file="$PORTAL/site/terms.html" \
+  --from-file="$PORTAL/site/legal.css" \
   --dry-run=client -o yaml | apply
 kubectl -n portal-apps create configmap portal-nginx --from-file=default.conf="$PORTAL/deploy/nginx.conf" --dry-run=client -o yaml | apply
 kubectl -n portal-apps rollout restart deploy/apps-json >/dev/null

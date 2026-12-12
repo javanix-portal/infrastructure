@@ -1,5 +1,9 @@
 {
   "version": 1,
+  "portal": {
+    "privacyUrl": "http://portal.localhost:9000/privacy",
+    "termsUrl": "http://portal.localhost:9000/terms"
+  },
   "apps": [
     { "id": "rwx", "name": "RWX", "url": "http://rwx.localhost:9000/oauth2/authorization/idp", "icon": "http://rwx.localhost:9000/icon.svg", "description": "Books, movies, reminders" },
     { "id": "skills", "name": "Skill Tree", "url": "http://skills.localhost:9000/oauth2/authorization/idp", "icon": "http://skills.localhost:9000/icon.svg", "description": "Personal skill tree" },

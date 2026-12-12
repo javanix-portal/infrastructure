@@ -1,0 +1,30 @@
+{
+  "appName": "Javanix Portal",
+  "operatorName": "Viacheslav Davydov",
+  "operatorCountry": "Ukraine",
+  "contactEmail": "support@javanix.com",
+  "updated": "2026-12-11",
+  "appData": [
+    "RWX: the books, films and series you add with your own status, notes and dates; your subscriptions and licences with expiry and reminder settings, and a licence key if you enter one; your settings, including your own API keys for data sources (write-only)",
+    "Skill Tree: your skill tree (groups and nodes with status, deadline, details and dates, and the dependencies between them) and your settings",
+    "Pin-map: your projects (name, colour, description), their pins (place name, country, coordinates) and connections (transport mode), a sample trip every new account starts with, your settings, and the share links you create (a project with an active link can be read by anyone who holds the link, without signing in, until you revoke the link or delete the project)",
+    "Pin-map map: the map (tiles, fonts, symbols) and the city search come from this site's own servers; no map provider receives your location or IP address"
+  ],
+  "thirdParties": [
+    {
+      "name": "Open Library (RWX)",
+      "purpose": "finds book data (title, author, cover) for the book you search for.",
+      "when": "Only when you search for a book or a cover is shown: it receives the text you typed, and for cover images your browser loads them from its servers, so it sees your IP address."
+    },
+    {
+      "name": "Internet Archive (RWX)",
+      "purpose": "hosts the cover images that Open Library redirects to.",
+      "when": "Only when a book cover is shown: your browser is redirected to its servers, so it sees your IP address."
+    },
+    {
+      "name": "TMDb (RWX)",
+      "purpose": "finds film and series data (title, year, poster) for what you search for.",
+      "when": "Only when you search for a film or series or a poster is shown: it receives the text you typed, your own TMDb key if you saved one, and for posters your IP address."
+    }
+  ]
+}

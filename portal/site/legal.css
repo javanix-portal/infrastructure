@@ -1,0 +1,10 @@
+.legal { max-width: 42rem; padding-top: 2rem; }
+.legal-top { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-bottom: 1.5rem; }
+.legal-top a { color: var(--gold); display: inline-flex; min-height: 44px; align-items: center; }
+.legal a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.legal h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+.legal h2 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
+.legal .updated { color: var(--ink-2); margin: 0 0 1rem; }
+.legal ul { padding-inline-start: 1.25rem; }
+.legal li { margin-bottom: 0.35rem; }
+.legal code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }

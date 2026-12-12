@@ -10,3 +10,23 @@ also why `apps.json` `url` values point at that path (the switcher then behaves 
 - Local: `scripts/local/up.sh` publishes `site/` as ConfigMaps behind Traefik on
   <http://portal.localhost:9000/> (and `apps.localhost:9000`, the host the apps' `portal.apps-url` points at).
 - Adding an app: an entry in `site/apps.json` whose `icon` is the app's own `https://<app host>/icon.svg` (the app serves `frontend/public/icon.svg` without a session; the app's `portal.security.csp.img-src` must allow the other apps' origins for the switcher to draw it there).
+
+## Legal pages
+
+The one place that describes the legal setup of the whole portal (the apps' `legal-pages` changes only point here).
+
+**Decisions (owner, 2026-12-11).** No cookie banner and no analytics: only strictly necessary cookies (`SESSION`, `XSRF-TOKEN`) and local preferences are used. GitHub avatars are not proxied (named in the policy). One Privacy Policy and one Terms of Use for the IdP and all apps, English only, template wording (not legal advice; have a lawyer read it before the first public deploy).
+
+**Pages.** `site/privacy.html` and `site/terms.html` are generated, never edited by hand:
+
+```bash
+node ../../ui-widgets/scripts/render-legal-html.mjs legal/facts.json site   # from portal/, Node 22+
+```
+
+- `legal/facts.json` holds everything specific: operator, contact, `updated` (shown on the pages as "Last updated"), what each app stores (`appData`) and the third parties with why and when (`thirdParties`). The wording template is `ui-widgets/scripts/legal-texts.mjs`.
+- When an app starts storing something new or calls a new third party: edit `facts.json`, set `updated`, regenerate, commit the HTML.
+- `site/legal.css` is hand-written (the CSP forbids inline code). nginx serves `/privacy` as `privacy.html`.
+
+**Links.** The apps do not configure them. `site/apps.json` has a `portal` object (`privacyUrl`, `termsUrl`, contract in `ui-widgets/docs/apps-json.md`); the apps read it with `useApps().portal` and show `LegalLinks` on the sign-in screen and rows in Settings > About. Production values of all of these must be set when the portal's real host is known.
+
+**Open.** Lawyer review; hosting provider and production log retention are not named yet (the text says logs are size-limited); whether an EU representative (GDPR Art. 27) is needed for an operator in Ukraine; push subscriptions in RWX must be added to `facts.json` when they land.
