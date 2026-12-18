@@ -9,3 +9,9 @@
    ![containers](portal-c4-containers.png)
 
 The PNGs are exports of the two pages; edit the `.drawio` file and re-export when the architecture changes.
+
+## Decisions
+
+- [ADR-0001: Shared portal standards and independent builds](decisions/0001-shared-platform-standards.md)
+
+Shared contracts and standards: [documentation index](../README.md). Service module graphs and domain ADRs stay in their service repositories.

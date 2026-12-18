@@ -25,7 +25,7 @@ dependencies:
   (`networkPolicy.monitoringNamespaceLabels`). Egress stays open. The identity provider uses it (`networkPolicy.enabled: true`).
 - CI of the app's own repo: a caller of the portal's reusable `app-ci.yml` (backend, frontend, OpenAPI lint, image with a smoke
   test, chart checks, chart publish on a tag): copy the 30-line `ci.yml` of `service-skills` and set the inputs, see
-  [app-ci.md](app-ci.md). Its chart check (`chart-static.yml`) refuses `Secret`, `StatefulSet`, `CronJob` and
+  [app-ci.md](https://github.com/javanix-portal/internal-ci/blob/main/docs/app-ci.md). Its chart check (`chart-static.yml`) refuses `Secret`, `StatefulSet`, `CronJob` and
   `PersistentVolumeClaim` (the platform owns them) unless the app passes its own `chart-forbidden-kinds`.
 
 ## 2. The database and the Postgres NetworkPolicy
