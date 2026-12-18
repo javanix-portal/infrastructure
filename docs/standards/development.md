@@ -34,7 +34,11 @@ Auth/session/security customizations use shared-library properties/SPIs, not cop
 
 Use real PostgreSQL in Testcontainers, no mocked database. The shared testkit provides the OIDC stub and API helpers;
 WireMock is for external HTTP. Test behaviour once; parameterize equivalent domain cases rather than cloning tests.
-Keep the shared Spring test context reusable. Common ArchUnit rules are PortalArchitectureRules from
+Prefer an API/user-flow test for observable behaviour; keep focused unit tests for nontrivial domain algorithms,
+boundaries and failure cases. Do not test accessors, framework behaviour or literal CSS/source text as a substitute
+for runtime verification. Check shared-library behaviour in its producer; consumers keep wiring/override and domain
+coverage instead of copying the producer's protocol matrix. A deletion should name the surviving coverage or explain
+why the asserted detail is not a requirement. Keep the shared Spring test context reusable. Common ArchUnit rules are PortalArchitectureRules from
 com.javanix.portal:testkit; apps supply package scopes and local rules. Frozen baselines only shrink.
 A rule needing an exception must be discussed and recorded, never silently bypassed.
 Common chart/image checks live in internal-ci. Performance/load measurement belongs to the portal;
