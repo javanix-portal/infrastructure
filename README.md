@@ -10,7 +10,7 @@ This documentation cleanup adds no deployment verification.
 
 ```bash
 scripts/local/up.sh               # create/update local platform and deploy IdP
-scripts/local/redeploy.sh skills  # build and roll out one sibling service (idp, skills, pinmap, rwx)
+scripts/local/redeploy.sh skills  # build and roll out one sibling service (idp, skills, pinmap, rwx, blog)
 scripts/install.sh local          # apply platform values/charts
 scripts/local/down.sh             # delete local cluster and its data
 ```

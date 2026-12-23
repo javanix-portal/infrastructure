@@ -7,7 +7,7 @@
 #
 # Prerequisites it does NOT create: the Secrets the charts reference (role secrets pg-<app> in namespace persistence,
 # the apps' own Secrets). Locally scripts/local/up.sh creates them; in production they are Sealed Secrets applied before this.
-# The apps (the identity provider service-idp, rwx, skills, pinmap) are deployed from their own repositories, each with its
+# The apps (the identity provider service-idp, rwx, skills, pinmap, blog) are deployed from their own repositories, each with its
 # own chart: locally by scripts/local/redeploy.sh, in production from the published OCI charts. This script only prepares what
 # they need from the platform. Order matters and is the script's order: operators, then the database, then monitoring.
 set -euo pipefail

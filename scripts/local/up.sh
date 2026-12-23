@@ -5,7 +5,7 @@
 # Idempotent: safe to run again after code changes (upgrades the releases, rebuilds and rolls out the identity provider).
 #
 # What this script creates itself: the cluster, the app namespaces and the local Secrets (production: Sealed Secrets).
-# The other apps (rwx, skills, pinmap) are deployed from their own repositories with scripts/local/redeploy.sh <app>.
+# The other apps (rwx, skills, pinmap, blog) are deployed from their own repositories with scripts/local/redeploy.sh <app>.
 #
 # GitHub OAuth App credentials (callback http://localhost:9000/login/oauth2/code/github) go in scripts/local/.env:
 #   GITHUB_CLIENT_ID=...   GITHUB_CLIENT_SECRET=...
@@ -44,6 +44,9 @@ kubectl label namespace skills portal.dev/db-access=true portal.dev/idp-client=t
 # Pin-map (service-pinmap): same, namespace pinmap.
 kubectl create namespace pinmap --dry-run=client -o yaml | apply
 kubectl label namespace pinmap portal.dev/db-access=true portal.dev/idp-client=true --overwrite >/dev/null
+# Blog (service-blog): same local DB and IdP client labels.
+kubectl create namespace blog --dry-run=client -o yaml | apply
+kubectl label namespace blog portal.dev/db-access=true portal.dev/idp-client=true --overwrite >/dev/null
 
 # The same generated password goes to the role secret (namespace persistence, read by CloudNativePG) and to the
 # application's own secret (its namespace). Kept across runs.
@@ -61,6 +64,7 @@ ensure_db_secret idp pg-idp idp auth-server-db
 ensure_db_secret rwx pg-rwx rwx rwx-db
 ensure_db_secret skills pg-skills skills skills-db
 ensure_db_secret pinmap pg-pinmap pinmap pinmap-db
+ensure_db_secret blog pg-blog blog blog-db
 
 kubectl -n idp create secret generic auth-server-github \
   --from-literal=client-id="${GITHUB_CLIENT_ID:-placeholder-id}" \
@@ -84,9 +88,14 @@ pinmap_secret=$(kubectl -n pinmap get secret pinmap-oidc -o jsonpath='{.data.cli
 [[ -n "$pinmap_secret" ]] || pinmap_secret=$(openssl rand -hex 24)
 kubectl -n pinmap create secret generic pinmap-oidc \
   --from-literal=client-secret="$pinmap_secret" --dry-run=client -o yaml | apply
+blog_secret=$(kubectl -n blog get secret blog-oidc -o jsonpath='{.data.client-secret}' 2>/dev/null | base64 -d || true)
+[[ -n "$blog_secret" ]] || blog_secret=$(openssl rand -hex 24)
+kubectl -n blog create secret generic blog-oidc \
+  --from-literal=client-secret="$blog_secret" --dry-run=client -o yaml | apply
 kubectl -n idp create secret generic auth-server-clients \
   --from-literal=m2m='{noop}m2m-secret' --from-literal=rwx="{noop}$rwx_secret" \
-  --from-literal=skills="{noop}$skill_secret" --from-literal=pinmap="{noop}$pinmap_secret" --dry-run=client -o yaml | apply
+  --from-literal=skills="{noop}$skill_secret" --from-literal=pinmap="{noop}$pinmap_secret" \
+  --from-literal=blog="{noop}$blog_secret" --dry-run=client -o yaml | apply
 
 # --- the start page (http://portal.localhost:9000/) and apps.json of the app switcher (http://apps.localhost:9000/apps.json),
 # both from portal/ ---------------------------------------------------------------------------------------------
@@ -112,4 +121,4 @@ echo
 echo "auth server: http://localhost:9000/.well-known/openid-configuration"
 echo "token test:  curl -u m2m:m2m-secret -d grant_type=client_credentials -d scope=api http://localhost:9000/oauth2/token"
 echo "After editing charts/ or envs/: run this script again (or scripts/install.sh local)."
-echo "Rebuild and roll out one image: scripts/local/redeploy.sh idp|rwx|skills|pinmap."
+echo "Rebuild and roll out one image: scripts/local/redeploy.sh idp|rwx|skills|pinmap|blog."

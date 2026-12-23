@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuilds one image, pushes it to the k3d registry and rolls it out. Works from any directory.
-#   scripts/local/redeploy.sh idp|rwx|skills|pinmap [--with-tools] [extra helm args...]
+#   scripts/local/redeploy.sh idp|rwx|skills|pinmap|blog [--with-tools] [extra helm args...]
 #   scripts/local/redeploy.sh <path to a service repo> ...
 # A service name is resolved to the sibling repo ../service-<name>. Convention of a service repo:
 # deploy/Dockerfile (context = repo root), deploy/chart, deploy/local/values-local.yaml; image, release and
@@ -13,17 +13,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TARGET=${1:?usage: redeploy.sh idp|rwx|skills|pinmap|<service repo dir> [--with-tools] [extra helm args...]}
+TARGET=${1:?usage: redeploy.sh idp|rwx|skills|pinmap|blog|<service repo dir> [--with-tools] [extra helm args...]}
 shift
 WITH_TOOLS=
 if [[ "${1:-}" == "--with-tools" ]]; then WITH_TOOLS=1; shift; fi
 TAG=dev-$(date +%Y%m%d%H%M%S)
-
-# read:packages token for the widgets package (docs/dev-notes.md of a service); an exported one wins
-if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
-  NODE_AUTH_TOKEN=$(security find-generic-password -a "$USER" -s npm-github-read -w 2>/dev/null || true)
-fi
-export NODE_AUTH_TOKEN
 
 [[ "$TARGET" == auth-server ]] && TARGET=idp
 
@@ -37,6 +31,47 @@ if [[ "$NAME" == idp ]]; then RELEASE=auth-server; IMAGE=auth-server; fi
 for f in deploy/Dockerfile deploy/chart deploy/local/values-local.yaml; do
   [[ -e "$SERVICE_DIR/$f" ]] || { echo "missing $SERVICE_DIR/$f" >&2; exit 1; }
 done
+
+# Fail before building if the local cluster or the private widgets package cannot be reached.
+for tool in docker kubectl helm; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "missing required command: $tool; install it and rerun scripts/local/redeploy.sh $NAME" >&2
+    exit 1
+  }
+done
+
+context=$(kubectl config current-context 2>/dev/null || true)
+if [[ "$context" != "k3d-portal" ]]; then
+  echo "wrong or unavailable kubectl context: expected k3d-portal, got ${context:-<none>}; start/select the local cluster with scripts/local/up.sh" >&2
+  exit 1
+fi
+
+if ! docker info >/dev/null 2>&1; then
+  echo "Docker daemon is unavailable; start Docker Desktop (or the configured Docker daemon), then retry" >&2
+  exit 1
+fi
+
+if ! kubectl get nodes >/dev/null 2>&1; then
+  echo "cannot reach the Kubernetes API for context k3d-portal; start the local portal with scripts/local/up.sh, then retry" >&2
+  exit 1
+fi
+
+if ! kubectl get namespace "$NAMESPACE" >/dev/null 2>&1; then
+  echo "namespace '$NAMESPACE' is missing from k3d-portal; run scripts/local/up.sh to create the app namespace and platform resources, then retry" >&2
+  exit 1
+fi
+
+# The image build installs @javanix-portal/widgets from GitHub Packages. Never print the token; the build consumes it
+# as a BuildKit secret. An exported value takes precedence over the optional macOS Keychain entry.
+keychain_account=${USER:-}
+if [[ -z "${NODE_AUTH_TOKEN:-}" && -n "$keychain_account" ]] && command -v security >/dev/null 2>&1; then
+  NODE_AUTH_TOKEN=$(security find-generic-password -a "$keychain_account" -s npm-github-read -w 2>/dev/null || true)
+fi
+if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
+  echo "missing GitHub Packages token for @javanix-portal/widgets; export NODE_AUTH_TOKEN with a read:packages token or save it in macOS Keychain as service 'npm-github-read' for the current user, then retry" >&2
+  exit 1
+fi
+export NODE_AUTH_TOKEN
 
 if [[ -n "$WITH_TOOLS" ]]; then
   [[ -f "$SERVICE_DIR/deploy/tools/Dockerfile" ]] || { echo "$NAME has no deploy/tools/Dockerfile" >&2; exit 1; }

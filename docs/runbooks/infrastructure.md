@@ -8,7 +8,7 @@ scripts/install.sh <env>   plain Helm, in this order (helm upgrade --install, id
   2  postgres (ns portal): CloudNativePG Cluster + a role and a Database per app + NetworkPolicy
   3  monitoring (when the env has the files), the namespace idp with its db-access label
 the apps are NOT installed by this script: each has its own repository and chart (service-idp: release auth-server in
-namespace idp, rwx, skills, pinmap). Locally scripts/local/redeploy.sh <app> installs one from the sibling repository; in
+namespace idp, rwx, skills, pinmap, blog). Locally scripts/local/redeploy.sh <app> installs one from the sibling repository; in
 production the published OCI charts will be installed with the env's values.
 envs/<env>/*.yaml          per-environment values of the platform
 ```
@@ -29,9 +29,9 @@ Needs `docker`, `k3d`, `kubectl`, `helm`, `openssl`.
 |---|---|
 | First start / re-run after code changes (idempotent: Secrets, platform releases, then the identity provider from `../service-idp`) | `scripts/local/up.sh` |
 | Apply edits of `charts/` or `envs/` without rebuilding anything | `scripts/install.sh local` |
-| Rebuild one app from its repository and roll it out (fresh image tag per build): `idp` (the auth server), `rwx`, `skills`, `pinmap` | `scripts/local/redeploy.sh <app>` |
+| Rebuild one app from its repository and roll it out (fresh image tag per build): `idp` (the auth server), `rwx`, `skills`, `pinmap`, `blog` | `scripts/local/redeploy.sh <app>` |
 | Reach an app's database from the host (IDE, `bootRun`) | `scripts/local/db-forward.sh <app>` |
-| Open Grafana (3000, admin/admin), VictoriaMetrics (8428) and VictoriaLogs (9428) from the host; optionally Postgres (5432) | `scripts/local/ports.sh start [grafana metrics logs postgres]`, `status`, `stop` (background forwards, PID files in `scripts/local/.run/`, a taken port is left alone). The apps need no forward: `http://<rwx\|skills\|pinmap\|apps>.localhost:9000` through Traefik |
+| Open Grafana (3000, admin/admin), VictoriaMetrics (8428) and VictoriaLogs (9428) from the host; optionally Postgres (5432) | `scripts/local/ports.sh start [grafana metrics logs postgres]`, `status`, `stop` (background forwards, PID files in `scripts/local/.run/`, a taken port is left alone). The apps need no forward: `http://<rwx\|skills\|pinmap\|blog\|apps>.localhost:9000` through Traefik |
 | Delete the cluster **and its data** | `scripts/local/down.sh` |
 
 - GitHub OAuth App credentials go in `scripts/local/.env` (git-ignored, never commit):
